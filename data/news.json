@@ -6,11 +6,12 @@
         "tag":  "ประกาศ",
         "company":  "กลุ่มงานเภสัชกรรม รพจ.",
         "title":  "ปรับปรุงแบบขออนุมัติใช้ยาต้านจุลชีพ (ควบคุม) Polymyxin B (DUE) ฉบับใหม่",
-        "summary":  "ปรับปรุงแบบ DUE Polymyxin B ในส่วนขนาดยา ขนาดยาสูงสุด วิธีผสมยา และรายชื่อเชื้อก่อโรค ดาวน์โหลดฉบับใหม่ได้ที่หน้าแบบฟอร์ม DUE",
+        "summary":  "ปรับปรุงแบบ DUE Polymyxin B ในส่วนขนาดยา ขนาดยาสูงสุด น้ำหนักที่ใช้คำนวณ วิธีผสมยา และรายชื่อเชื้อก่อโรค ดาวน์โหลดฉบับใหม่ได้ที่หน้าแบบฟอร์ม DUE",
         "points":  [
                        "Loading dose: 25,000 units/kg → 20,000-25,000 units/kg IV infuse ≥ 1 hr",
                        "Maintenance dose: 12,500 units/kg/dose → 12,500-15,000 units/kg IV q 12 hr infuse ≥ 1 hr",
-                       "ขนาดยาสูงสุด: total daily dose ไม่เกิน 25,000 units/kg/day (TBW) → max 2,000,000 units/dose",
+                       "ขนาดยาสูงสุด: total daily dose ไม่เกิน 25,000 units/kg/day (TBW) → loading dose สูงสุด 2,000,000 units/dose/day",
+                       "น้ำหนักที่ใช้คำนวณขนาดยา: Total Body Weight (TBW)",
                        "การผสม: ยา 500,000 units ใน D5W หรือ NSS 100 ml · ทาง peripheral หากจำกัดน้ำให้ได้ถึง 1 mg/ml (ระวัง thrombophlebitis) · max conc 2 mg/ml ทาง C-line",
                        "เชื้อก่อโรค: แยกเป็น CRAB (Carbapenem-resistant A. baumannii), CRPA (Carbapenem-resistant P. aeruginosa) และ CRE (Carbapenem-resistant Enterobacteriaceae)",
                        "คงเดิม: ห้ามใช้ในการติดเชื้อ UTI · หลังผสมเก็บได้ 72 ชม. ที่ 2-8 °C หรือ 3 ชม. ที่อุณหภูมิห้อง"
