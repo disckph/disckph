@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ใบสั่งยาเคมีบำบัด | ห้องผสมยาเคมีบำบัด | งานเภสัชสนเทศ</title>
+  <meta name="description" content="แบบฟอร์มใบสั่งยาเคมีบำบัด (Chemotherapy order) แยกตามสูตรยา สำหรับมะเร็งเต้านมและมะเร็งลำไส้ใหญ่และทวารหนัก โรงพยาบาลเจริญกรุงประชารักษ์" />
+  <script>
+    (function () {
+      var saved = localStorage.getItem("dis-theme");
+      var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css?v=12" />
+  <style>
+    .chemo-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 8px;
+    }
+    .chemo-toolbar .chip-bar { margin-bottom: 0; }
+    .chemo-search {
+      font-family: inherit; font-size: 0.9rem;
+      padding: 8px 16px; min-width: 260px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface); color: var(--color-text);
+    }
+    .chemo-search:focus { outline: none; border-color: var(--color-primary); }
+
+    .how-to {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+      margin-bottom: 8px;
+    }
+    .how-to .step {
+      display: flex; gap: 12px; align-items: flex-start;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); padding: 14px 16px; font-size: 0.9rem;
+    }
+    .how-to .num {
+      flex: none; width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; font-weight: 700; font-size: 0.85rem;
+      background: var(--color-primary-light); color: var(--color-primary-dark);
+    }
+
+    .group-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin: 34px 0 16px;
+      padding-bottom: 10px; border-bottom: 2px solid var(--color-primary-light);
+    }
+    .group-head h2 { margin: 0; font-size: 1.3rem; font-weight: 800; }
+    .group-head h2 small { font-weight: 600; font-size: 0.85rem; color: var(--color-text-muted); margin-left: 6px; }
+
+    .regimen-card { display: flex; flex-direction: column; }
+    .regimen-card h3 { margin-bottom: 2px; }
+    .regimen-card .sub { font-size: 0.82rem; color: var(--color-text-muted); margin-bottom: 8px; font-weight: 600; }
+    .regimen-card ul.doses {
+      list-style: none; margin: 6px 0 14px; padding: 0;
+      font-size: 0.88rem; line-height: 1.55;
+    }
+    .regimen-card ul.doses li {
+      padding: 6px 10px; border-left: 3px solid var(--color-primary);
+      background: var(--color-bg-alt); border-radius: 0 6px 6px 0; margin-bottom: 6px;
+    }
+    .regimen-card ul.doses li.note { border-left-color: var(--color-gold); }
+    .regimen-card ul.doses b { color: var(--color-text); }
+    .regimen-card .tags { margin-bottom: 4px; }
+    .regimen-card .tags .tag { margin-right: 4px; margin-bottom: 8px; }
+
+    .btn-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: auto; }
+    .btn {
+      display: inline-block; cursor: pointer; font-family: inherit;
+      padding: 0.5rem 1rem; border-radius: var(--radius-pill);
+      background: var(--color-primary); color: #fff; border: 1px solid var(--color-primary);
+      font-weight: 600; font-size: 0.85rem; text-decoration: none;
+    }
+    .btn:hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #fff; }
+    .btn.secondary { background: transparent; color: var(--color-primary); }
+    .btn.secondary:hover { background: var(--color-primary-light); color: var(--color-primary-dark); }
+    .btn[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+
+    .empty { color: var(--color-text-muted); font-style: italic; padding: 20px 0; }
+    .page-note { font-size: 0.82rem; color: var(--color-text-muted); margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header" data-active="chemo-orders"></header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot"></span> คู่มือ/ระเบียบ › ห้องผสมยาเคมีบำบัด</span>
+      <h1>ใบสั่งยาเคมีบำบัด<br /><span class="accent">Chemotherapy order</span></h1>
+      <p>
+        แบบฟอร์มใบสั่งยาเคมีบำบัดของโรงพยาบาลเจริญกรุงประชารักษ์ แยกตามสูตรยา (regimen)
+        เผยแพร่โดยห้องผสมยาเคมีบำบัด กลุ่มงานเภสัชกรรม เลือกสูตรยาแล้วเปิด/พิมพ์เฉพาะใบสั่งของสูตรนั้นได้ทันที
+      </p>
+    </div>
+  </section>
+
+  <main>
+    <section class="section">
+      <div class="container">
+
+        <div class="how-to">
+          <div class="step"><span class="num">1</span><span>เลือกกลุ่มโรค หรือพิมพ์ค้นหาชื่อสูตร/ชื่อยา</span></div>
+          <div class="step"><span class="num">2</span><span>กด <b>เปิด/พิมพ์ใบสั่ง</b> ระบบจะเปิดเฉพาะหน้าของสูตรนั้น (1 หน้า A4)</span></div>
+          <div class="step"><span class="num">3</span><span>กรอกข้อมูลผู้ป่วย คำนวณขนาดยา ลงนามแพทย์ แล้วส่งห้องผสมยาเคมีบำบัด</span></div>
+        </div>
+
+        <div class="chemo-toolbar" style="margin-top: 26px;">
+          <div class="chip-bar" id="groupFilter"></div>
+          <input class="chemo-search" id="search" type="search" placeholder="ค้นหาสูตรหรือชื่อยา เช่น FOLFOX, Trastuzumab" aria-label="ค้นหาสูตรยา" />
+        </div>
+
+        <div id="groups"></div>
+
+        <p class="page-note">
+          เนื้อหาบนหน้านี้คัดลอกจากหัวแบบฟอร์มเพื่อช่วยค้นหาเท่านั้น ให้ยึดแบบฟอร์ม PDF ฉบับเต็มเป็นหลัก
+          · สอบถามเพิ่มเติม: ห้องผสมยาเคมีบำบัด กลุ่มงานเภสัชกรรม
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+
+  <script src="js/partials.js?v=11"></script>
+  <script>
+    /* ข้อมูลสูตรยา — คัดลอกจากกรอบหัวแบบฟอร์มตามต้นฉบับ ห้ามแก้ขนาดยา/เวลาให้ยาเอง
+       page = เลขหน้าในไฟล์ PDF ของกลุ่มนั้น, fu = รอบนัดตามที่ระบุในแบบฟอร์ม
+       เพิ่มสูตร/กลุ่มโรคใหม่: เพิ่ม PDF ใน files/chemo-orders/ แล้วเพิ่ม object ใน GROUPS */
+    const GROUPS = [
+      {
+        key: "breast",
+        label: "มะเร็งเต้านม",
+        en: "Breast cancer",
+        file: "files/chemo-orders/chemo-order-breast-ca.pdf",
+        regimens: [
+          { page: 1, name: "AC regimen", fu: "F/U 3 สัปดาห์", doses: [
+            "Doxorubicin 60 mg/m² IV drip in 15 min",
+            "Cyclophosphamide 600 mg/m² IV drip in 30 min" ] },
+          { page: 2, name: "Single agent Paclitaxel", fu: "F/U 3 สัปดาห์", doses: [
+            "Paclitaxel 175 mg/m² IV drip in 3 hr" ] },
+          { page: 3, name: "Weekly Paclitaxel", sub: "For regimen 4AC >> 12P", fu: "F/U 1 สัปดาห์", doses: [
+            "Paclitaxel 80 mg/m² IV drip in 90 min" ] },
+          { page: 4, name: "Trastuzumab regimen", fu: "F/U 3 สัปดาห์", doses: [
+            "Trastuzumab 8 mg/kg (loading dose) IV drip in 90 min",
+            "Trastuzumab 6 mg/kg IV drip in 60 min" ],
+            notes: ["Repeat cycle every 3 weeks"] },
+          { page: 5, name: "Single agent docetaxel", sub: "For regimen 4AC >> 4D", fu: "F/U 3 สัปดาห์", doses: [
+            "Docetaxel 100 mg/m² IV drip in 1 hr" ] },
+          { page: 6, name: "Weekly docetaxel", fu: "F/U 1 สัปดาห์", doses: [
+            "Docetaxel 40 mg/m² IV drip in 1 hr" ] },
+          { page: 7, name: "FAC regimen", fu: "F/U 3 สัปดาห์", doses: [
+            "Doxorubicin 50 mg/m² IV drip in 15 min",
+            "Cyclophosphamide 500 mg/m² IV drip in 30 min",
+            "5-FU 500 mg/m² IV drip in 15 min" ] },
+          { page: 8, name: "TAC regimen", fu: "F/U 3 สัปดาห์", doses: [
+            "Docetaxel 75 mg/m² IV drip in 60 min",
+            "Doxorubicin 50 mg/m² IV drip in 15 min",
+            "Cyclophosphamide 500 mg/m² IV drip in 30 min" ] },
+          { page: 9, name: "TC regimen", fu: "F/U 3 สัปดาห์", doses: [
+            "Docetaxel 75 mg/m² IV drip in 60 min",
+            "Cyclophosphamide 600 mg/m² IV drip in 30 min" ] },
+          { page: 10, name: "Paclitaxel-Trastuzumab regimen", sub: "Paclitaxel 175 mg/m²", fu: "F/U 3 สัปดาห์", doses: [
+            "Paclitaxel 175 mg/m² IV drip in 3 hr",
+            "Trastuzumab 4 mg/kg (First dose of Paclitaxel) IV drip in 90 min",
+            "Trastuzumab 2 mg/kg IV drip in 60 min" ] },
+          { page: 11, name: "Paclitaxel-Trastuzumab regimen", sub: "Paclitaxel 80 mg/m²", fu: "F/U 1 สัปดาห์", doses: [
+            "Paclitaxel 80 mg/m² IV drip in 90 min",
+            "Trastuzumab (4 mg/kg) (First dose of Paclitaxel) IV drip in 90 min",
+            "Trastuzumab (2 mg/kg) IV drip in 60 min" ] },
+        ],
+      },
+      {
+        key: "colorectal",
+        label: "มะเร็งลำไส้ใหญ่และทวารหนัก",
+        en: "Colorectal cancer",
+        file: "files/chemo-orders/chemo-order-colorectal-ca.pdf",
+        regimens: [
+          { page: 1, name: "mFOLFOX6 regimen", fu: "F/U 2 wk", doses: [
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 400 mg/m² IV drip in 10 mins, then",
+            "5-FU 2400 mg/m² IV drip in 46 hr" ] },
+          { page: 2, name: "mFOLFOX6 + Bevacizumab regimen", fu: "F/U 2 wk", doses: [
+            "Bevacizumab 5 mg/kg IV in 90 mins, day 1",
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 400 mg/m² IV drip in 10 mins, then",
+            "5-FU 2400 mg/m² IV drip in 46 hr" ] },
+          { page: 3, name: "mFOLFOX6 + Panitumumab regimen", fu: "F/U 2 wk", doses: [
+            "Panitumumab 6 mg/kg IV in 90 mins, day 1",
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 400 mg/m² IV drip in 10 mins, then",
+            "5-FU 2400 mg/m² IV drip in 46 hr" ] },
+          { page: 4, name: "FOLFOX4 + Panitumumab regimen", fu: "F/U 2 wk", doses: [
+            "Panitumumab 6 mg/kg IV in 90 mins, day 1",
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1-2",
+            "5-FU 400 mg/m² IV drip in 10 mins, day 1-2",
+            "5-FU 600 mg/m² IV drip in 22 hr, day 1-2" ] },
+          { page: 5, name: "FOLFOX4 + Bevacizumab regimen", fu: "F/U 2 wk", doses: [
+            "Bevacizumab 5 mg/kg IV in 90 mins, day 1",
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1-2",
+            "5-FU 400 mg/m² IV drip in 10 mins, day 1-2",
+            "5-FU 600 mg/m² IV drip in 22 hr, day 1-2" ] },
+          { page: 6, name: "FOLFOX4 regimen", fu: "F/U 2 wk", doses: [
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1-2",
+            "5-FU 400 mg/m² IV drip in 10 mins, day 1-2",
+            "5-FU 600 mg/m² IV drip in 22 hr, day 1-2" ] },
+          { page: 7, name: "5-FU-Leucovorin regimen", fu: "F/U 4 wk", doses: [
+            "Leucovorin 200 mg/m² IV drip in 15 min, day 1-5",
+            "5-FU 400 mg/m² IV drip in 8 hr, day 1-5" ] },
+          { page: 8, name: "FOLFIRI regimen", fu: "F/U 2 wk", doses: [
+            "Irinotecan 180 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 400 mg/m² IV drip in 15 mins, then",
+            "5-FU 2400 mg/m² IV drip in 46 hr, day 1" ] },
+          { page: 9, name: "FOLFIRI + Bevacizumab regimen", fu: "F/U 2 wk", doses: [
+            "Bevacizumab 5 mg/kg IV in 90 mins, day 1",
+            "Irinotecan 180 mg/m² IV drip in 2 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 400 mg/m² IV drip in 10 mins, then",
+            "5-FU 2400 mg/m² IV drip in 46 hr, day 1" ] },
+          { page: 10, name: "XELIRI regimen", fu: "F/U 3 wk", doses: [
+            "Irinotecan 250 mg/m² IV drip in 3 hr, day 1",
+            "Capecitabine 2000 mg/m² PO, day 1-14" ] },
+          { page: 11, name: "XELOX regimen", fu: "F/U 3 wk", doses: [
+            "Oxaliplatin 130 mg/m² IV drip in 2 hr, day 1",
+            "Capecitabine 2000 mg/m² PO, day 1-14" ] },
+          { page: 12, name: "XELOX + Bevacizumab regimen", fu: "F/U 3 wk", doses: [
+            "Bevacizumab 7.5 mg/kg IV in 90 min, day 1",
+            "Oxaliplatin 130 mg/m² IV drip in 2 hr, day 1",
+            "Capecitabine 2000 mg/m² PO, day 1-14" ] },
+          { page: 13, name: "XELOX + Panitumumab regimen", fu: "F/U 2 wk", doses: [
+            "Panitumumab 6 mg/kg IV in 90 min, day 1",
+            "Oxaliplatin 130 mg/m² IV drip in 2 hr, day 1",
+            "Capecitabine 2000 mg/m² PO, day 1-14" ] },
+          { page: 14, name: "mFOLFIRINOX regimen", fu: "F/U 2 wk", doses: [
+            "Oxaliplatin 85 mg/m² IV drip in 2 hr, day 1",
+            "Irinotecan 150 mg/m² IV drip in 1 hr, day 1",
+            "Leucovorin 400 mg/m² IV drip in 2 hr, day 1",
+            "5-FU 2400 mg/m² IV drip in 46 hr, day 1" ] },
+        ],
+      },
+    ];
+
+    let activeGroup = "all";
+    let query = "";
+
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // ทำตัวหนาเฉพาะชื่อยา (ข้อความก่อนตัวเลขขนาดยาตัวแรก)
+    const boldDrug = (line) => {
+      const m = line.match(/^(.*?)(\s\(?\d)/);
+      return m ? `<b>${esc(m[1])}</b>${esc(line.slice(m[1].length))}` : esc(line);
+    };
+
+    function cardHtml(g, r) {
+      const sub = r.sub ? `<div class="sub">${esc(r.sub)}</div>` : "";
+      const lines = r.doses.map((d) => `<li>${boldDrug(d)}</li>`).join("")
+        + (r.notes || []).map((n) => `<li class="note">${esc(n)}</li>`).join("");
+      return `
+        <article class="card regimen-card">
+          <div class="tags"><span class="tag">${esc(g.en)}</span><span class="tag gold">${esc(r.fu)}</span></div>
+          <h3>${esc(r.name)}</h3>
+          ${sub}
+          <ul class="doses">${lines}</ul>
+          <div class="btn-row">
+            <button class="btn" type="button" data-file="${g.file}" data-page="${r.page}">เปิด/พิมพ์ใบสั่ง</button>          </div>
+        </article>`;
+    }
+
+    function matches(r) {
+      if (!query) return true;
+      const hay = [r.name, r.sub || "", ...r.doses, ...(r.notes || [])].join(" ").toLowerCase();
+      return query.split(/\s+/).every((q) => hay.includes(q));
+    }
+
+    function render() {
+      const filterEl = document.getElementById("groupFilter");
+      const total = GROUPS.reduce((n, g) => n + g.regimens.length, 0);
+      const chips = [{ key: "all", label: "ทั้งหมด", n: total }]
+        .concat(GROUPS.map((g) => ({ key: g.key, label: g.label, n: g.regimens.length })));
+      filterEl.innerHTML = chips.map((c) =>
+        `<button class="chip ${c.key === activeGroup ? "active" : ""}" data-key="${c.key}" type="button">${c.label} <b>${c.n}</b></button>`
+      ).join("");
+
+      const out = [];
+      GROUPS.filter((g) => activeGroup === "all" || g.key === activeGroup).forEach((g) => {
+        const list = g.regimens.filter(matches);
+        if (!list.length) return;
+        out.push(`
+          <div class="group-head">
+            <h2>${g.label}<small>${g.en} · ${list.length} สูตร</small></h2>
+            <div class="btn-row">
+              <a class="btn secondary" href="${g.file}" target="_blank" rel="noopener">เปิดทั้งชุด</a>
+              <a class="btn" href="${g.file}" download>ดาวน์โหลดทั้งชุด (PDF)</a>
+            </div>
+          </div>
+          <div class="card-grid">${list.map((r) => cardHtml(g, r)).join("")}</div>`);
+      });
+      document.getElementById("groups").innerHTML = out.join("") ||
+        `<p class="empty">ไม่พบสูตรยาที่ตรงกับ "${esc(query)}"</p>`;
+    }
+
+    document.getElementById("groupFilter").addEventListener("click", (e) => {
+      const b = e.target.closest(".chip");
+      if (!b) return;
+      activeGroup = b.dataset.key;
+      render();
+    });
+    document.getElementById("search").addEventListener("input", (e) => {
+      query = e.target.value.trim().toLowerCase();
+      render();
+    });
+
+    /* เปิดเฉพาะหน้าของสูตรนั้นเป็น PDF 1 หน้า (ตัดหน้าในเบราว์เซอร์ด้วย pdf-lib)
+       ถ้าโหลด pdf-lib ไม่ได้ จะเปิดไฟล์ชุดเต็มที่หน้านั้นแทน */
+    let pdfLibPromise;
+    function loadPdfLib() {
+      if (window.PDFLib) return Promise.resolve(window.PDFLib);
+      pdfLibPromise = pdfLibPromise || new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js";
+        s.onload = () => resolve(window.PDFLib);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+      return pdfLibPromise;
+    }
+    const pdfCache = {};
+    document.getElementById("groups").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-page]");
+      if (!btn) return;
+      const file = btn.dataset.file;
+      const page = Number(btn.dataset.page);
+      const win = window.open("", "_blank");
+      btn.setAttribute("aria-busy", "true");
+      try {
+        const { PDFDocument } = await loadPdfLib();
+        pdfCache[file] = pdfCache[file] || fetch(file).then((r) => r.arrayBuffer());
+        const src = await PDFDocument.load(await pdfCache[file]);
+        const out = await PDFDocument.create();
+        const [p] = await out.copyPages(src, [page - 1]);
+        out.addPage(p);
+        const url = URL.createObjectURL(new Blob([await out.save()], { type: "application/pdf" }));
+        if (win) win.location.href = url; else location.href = url;
+      } catch (err) {
+        const url = `${file}#page=${page}`;
+        if (win) win.location.href = url; else location.href = url;
+      } finally {
+        btn.removeAttribute("aria-busy");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

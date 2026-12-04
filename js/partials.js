@@ -17,6 +17,7 @@ const NAV_ITEMS = [
       { key: "dis-knowledge", label: "ความรู้และบริการงานเภสัชสนเทศ", href: "dis-knowledge.html", soon: true },
       { key: "guidelines", label: "แนวทางเวชปฏิบัติ (Guideline)", href: "guidelines.html" },
       { key: "due-forms", label: "แบบฟอร์ม DUE ยาปฏิชีวนะ", href: "due-forms.html" },
+      { key: "chemo-orders", label: "ใบสั่งยาเคมีบำบัด (ห้องผสมยาเคมีบำบัด)", href: "chemo-orders.html" },
     ],
   },
   {
